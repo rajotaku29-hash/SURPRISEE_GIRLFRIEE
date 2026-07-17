@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For My Favorite Person ❤️</title>
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fff0f3 0%, #ffe3e8 100%);
+            --card-bg: #ffffff;
+            --accent-color: #ff7597;
+            --accent-hover: #ff527c;
+            --text-color: #4a4a4a;
+            --text-light: #7a7a7a;
+            --shadow: 0 15px 35px rgba(255, 117, 151, 0.2);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Background Effects */
+        .background-decor {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 1;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 117, 151, 0.12);
+        }
+        .c1 { width: 350px; height: 350px; top: -80px; left: -80px; }
+        .c2 { width: 250px; height: 250px; bottom: -80px; right: -80px; }
+
+        /* Floating Hearts Container */
+        .hearts-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: 2;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            color: rgba(255, 117, 151, 0.4);
+            font-size: 20px;
+            animation: floatUp 6s linear infinite;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Music Control Button */
+        .music-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+            background: white;
+            border: 1px solid var(--accent-color);
+            color: var(--accent-color);
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            transition: 0.2s ease;
+        }
+        .music-toggle.playing {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        /* The Main Card */
+        .card-container {
+            background: var(--card-bg);
+            width: 90%;
+            max-width: 420px;
+            padding: 35px 25px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+        }
+
+        /* Transitions */
+        .page {
+            display: none;
+            min-height: 280px;
+        }
+
+        .page.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography & Animated Intro */
+        h2 {
+            color: var(--accent-color);
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .animated-flower {
+            font-size: 60px;
+            margin-bottom: 15px;
+            animation: spinAndGrow 2s infinite ease-in-out;
+        }
+
+        @keyframes spinAndGrow {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.15) rotate(15deg); }
+        }
+
+        .intro-text, .sub-heading {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--text-light);
+        }
+
+        /* Typewriter Section */
+        .typewriter-container {
+            width: 100%;
+            min-height: 120px;
+            text-align: left;
+            background: #fff8f9;
+            padding: 15px;
+            border-radius: 12px;
+            border-left: 3px solid var(--accent-color);
+            font-style: italic;
+            font-size: 1rem;
+            line-height: 1.6;
+        }
+
+        /* Polaroid Photo Gallery */
+        .polaroid-gallery {
+            display: flex;
+            gap: 15px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+
+        .polaroid {
+            background: white;
+            padding: 10px 10px 15px 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transform: rotate(-3deg);
+            transition: 0.3s;
+            width: 130px;
+        }
+
+        .polaroid img {
+            width: 100%;
+            height: 110px;
+            object-fit: cover;
+            border-radius: 2px;
+        }
+
+        .polaroid .caption {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.75rem;
+            margin-top: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .rotate-right {
+            transform: rotate(4deg);
+        }
+
+        .polaroid:hover {
+            transform: scale(1.05) rotate(0deg);
+            z-index: 5;
+        }
+
+        /* Roblox Section */
+        .roblox-container {
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .roblox-card {
+            background: white;
+            border: 3px solid #ff7597;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 8px 16px rgba(255, 117, 151, 0.15);
+        }
+
+        .roblox-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+        }
+
+        .roblox-caption {
+            font-weight: bold;
+            padding: 10px;
+            background: #fff5f7;
+            font-size: 0.9rem;
+            color: var(--text-color);
+        }
+
+        /* Playlist */
+        .playlist { width: 100%; text-align: left; margin-top: 15px; }
+        .song-item {
+            display: flex;
+            align-items: center;
+            background: #fff5f7;
+            padding: 10px 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+        }
+        .music-icon { font-size: 1.4rem; margin-right: 15px; }
+        .song-title { font-weight: 600; font-size: 0.95rem; }
+        .song-artist { font-size: 0.8rem; color: var(--text-light); }
+
+        /* Surprise Ending */
+        .surprise-box {
+            background: #ffe3e8;
+            padding: 20px;
+            border-radius: 16px;
+            border: 2px dashed var(--accent-color);
+            margin-top: 15px;
+        }
+
+        .ending-text {
+            font-size: 1.15rem;
+            font-weight: bold;
+            color: #d13b63;
+            line-height: 1.5;
+        }
+
+        .heart-icon-large { font-size: 70px; animation: pulse 1.2s infinite; }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Navigation Buttons */
+        .nav-controls {
+            margin-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+        }
+        .nav-btn {
+            background: #f0f0f0;
+            color: var(--text-color);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: 0.2s ease;
+        }
+        .accent-btn { background: var(--accent-color); color: white; }
+        .accent-btn:hover { background: var(--accent-hover); }
+        .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Background Elements -->
+    <div class="background-decor">
+        <div class="circle c1"></div>
+        <div class="circle c2"></div>
+    </div>
+    <div class="hearts-container" id="heartsContainer"></div>
+
+    <!-- Background Music -->
+    <audio id="bgMusic" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Music Toggle Button -->
+    <button class="music-toggle" id="musicBtn" onclick="toggleMusic()">🎵 Play Music</button>
+
+    <div class="card-container">
+        
+        <!-- Page 1: 🌸 Animated Intro -->
+        <div class="page active" id="page-1">
+            <div class="animated-flower">🌸</div>
+            <h2 class="bounce-text">Hey Favourite Person...</h2>
+            <p class="intro-text">I made something incredibly special just for you. Click "Next" to begin our story. ✨</p>
+        </div>
+
+        <!-- Page 2: 💌 Typewriter Love Letter -->
+        <div class="page" id="page-2">
+            <h2>A Letter For You 💌</h2>
+            <div class="typewriter-container">
+                <p id="typewriter-text"></p>
+            </div>
+        </div>
+
+        <!-- Page 3: 📸 Polaroid-style Photo Gallery -->
+        <div class="page" id="page-3">
+            <h2>Our Beautiful Moments 📸</h2>
+            <p class="sub-heading">A few of my absolute favorite memories with you:</p>
+            <div class="polaroid-gallery">
+                <div class="polaroid">
+                    <img src="https://images.unsplash.com/photo-1518199266791-5375a83190b7?w=300" alt="Us">
+                    <p class="caption">The prettiest smile 💖</p>
+                </div>
+                <div class="polaroid rotate-right">
+                    <img src="https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?w=300" alt="Us">
+                    <p class="caption">My absolute favorite person 🥰</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 4: 😊 Our Fun Roblox Times -->
+        <div class="page" id="page-4">
+            <h2>Our Roblox Adventures 🎮</h2>
+            <p class="sub-heading">From carrying each other in obbys to taking silly screenshots...</p>
+            <div class="roblox-container">
+                <div class="roblox-card">
+                    <img src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=300" alt="Roblox Game" class="roblox-img">
+                    <p class="roblox-caption">🎮 Taking over the server together!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 5: ♫ Songs That Remind Me of You -->
+        <div class="page" id="page-5">
+            <h2>My Playlist For You ♫</h2>
+            <p class="sub-heading">These songs play in my head every single time I think of you:</p>
+            <div class="playlist">
+                <div class="song-item">
+                    <span class="music-icon">🌸</span>
+                    <div>
+                        <p class="song-title">Dandelions</p>
+                        <p class="song-artist">Ruth B.</p>
+                    </div>
+                </div>
+                <div class="song-item">
+                    <span class="music-icon">💖</span>
+                    <div>
+                        <p class="song-title">Lover</p>
+                        <p class="song-artist">Taylor Swift</p>
+                    </div>
+                </div>
+                <div class="song-item">
+                    <span class="music-icon">✨</span>
+                    <div>
+                        <p class="song-title">Perfect</p>
+                        <p class="song-artist">Ed Sheeran</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Page 6: → Surprise Ending -->
+        <div class="page" id="page-6">
+            <div class="heart-icon-large">💖</div>
+            <h2 class="ending-title">My Promise To You...</h2>
+            <div class="surprise-box">
+                <p class="ending-text">"No matter where we are, I'll always choose you."</p>
+            </div>
+        </div>
+
+        <!-- Navigation Controls -->
+        <div class="nav-controls">
+            <button id="prevBtn" class="nav-btn" onclick="navigate(-1)" disabled>Back</button>
+            <button id="nextBtn" class="nav-btn accent-btn" onclick="navigate(1)">Next →</button>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 1;
+        const totalPages = 6;
+
+        // Typewriter Text
+        const letterText = "To My Favorite Person... I wanted to write down how much you mean to me. Every single day, you make my life infinitely brighter. No matter how silly things get, you are my safe space, and my absolute favorite person in the world. ❤️";
+        let typewriterIndex = 0;
+        let hasTyped = false;
+
+        // Floating Hearts Background generator
+        function createFloatingHearts() {
+            const container = document.getElementById('heartsContainer');
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('floating-heart');
+                heart.innerText = ['❤️', '💖', '🌸', '✨'][Math.floor(Math.random() * 4)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.animationDuration = (Math.random() * 3 + 4) + 's'; // 4 to 7 seconds
+                heart.style.fontSize = (Math.random() * 15 + 15) + 'px';
+                container.appendChild(heart);
+
+                // Remove after animation completes
+                setTimeout(() => {
+                    heart.remove();
+                }, 7000);
+            }, 800);
+        }
+
+        // Typewriter Effect
+        function runTypewriter() {
+            if (typewriterIndex < letterText.length) {
+                document.getElementById("typewriter-text").innerHTML += letterText.charAt(typewriterIndex);
+                typewriterIndex++;
+                setTimeout(runTypewriter, 45); // Speed of typewriter
+            }
+        }
+
+        // Background Music Logic
+        function toggleMusic() {
+            const audio = document.getElementById('bgMusic');
+            const btn = document.getElementById('musicBtn');
+            if (audio.paused) {
+                audio.play();
+                btn.innerText = "⏸️ Pause Music";
+                btn.classList.add('playing');
+            } else {
+                audio.pause();
+                btn.innerText = "🎵 Play Music";
+                btn.classList.remove('playing');
+            }
+        }
+
+        // Main Page Navigation Logic
+        function navigate(direction) {
+            // Hide current page
+            document.getElementById(`page-${currentPage}`).classList.remove('active');
+            
+            currentPage += direction;
+            
+            // Show new page
+            document.getElementById(`page-${currentPage}`).classList.add('active');
+            
+            // Trigger typewriter effect on Page 2
+            if (currentPage === 2 && !hasTyped) {
+                hasTyped = true;
+                runTypewriter();
+            }
+
+            // Trigger beautiful Confetti on the Surprise Ending Page 6!
+            if (currentPage === 6) {
+                fireConfetti();
+            }
+            
+            // Manage button states
+            document.getElementById('prevBtn').disabled = (currentPage === 1);
+            
+            const nextBtn = document.getElementById('nextBtn');
+            if (currentPage === totalPages) {
+                nextBtn.innerText = "Always ❤️";
+                nextBtn.disabled = true;
+            } else {
+                nextBtn.innerText = "Next →";
+                nextBtn.disabled = false;
+            }
+        }
+
+        // Confetti Effect
+        function fireConfetti() {
+            confetti({
+                particleCount: 150,
+                spread: 80,
+                origin: { y: 0.6 },
+                colors: ['#ff7597', '#ff4a75', '#ffd1dc', '#fff0f3']
+            });
+        }
+
+        // Initialize floating hearts on load
+        window.onload = () => {
+            createFloatingHearts();
+        };
+    </script>
+</body>
+                      </html>
+                      
